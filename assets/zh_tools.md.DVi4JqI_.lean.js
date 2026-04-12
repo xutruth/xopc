@@ -1,0 +1,1 @@
+import{_ as t,o as d,c as a,ag as o}from"./chunks/framework.BTipJ3ps.js";const b=JSON.parse('{"title":"内置工具参考","description":"","frontmatter":{},"headers":[],"relativePath":"zh/tools.md","filePath":"zh/tools.md"}'),r={name:"zh/tools.md"};function s(i,e,c,l,n,h){return d(),a("div",null,[...e[0]||(e[0]=[o("",112)])])}const p=t(r,[["render",s]]);export{b as __pageData,p as default};

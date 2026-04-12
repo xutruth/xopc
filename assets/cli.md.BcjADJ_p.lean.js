@@ -1,0 +1,1 @@
+import{_ as a,o as i,c as n,ag as e}from"./chunks/framework.BTipJ3ps.js";const c=JSON.parse('{"title":"CLI Command Reference","description":"","frontmatter":{},"headers":[],"relativePath":"cli.md","filePath":"cli.md"}'),l={name:"cli.md"};function t(p,s,h,r,k,d){return i(),n("div",null,[...s[0]||(s[0]=[e("",157)])])}const F=a(l,[["render",t]]);export{c as __pageData,F as default};

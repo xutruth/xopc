@@ -1,0 +1,1 @@
+import{_ as a,o as i,c as n,ag as e}from"./chunks/framework.BTipJ3ps.js";const o=JSON.parse('{"title":"CLI 命令参考","description":"","frontmatter":{},"headers":[],"relativePath":"zh/cli.md","filePath":"zh/cli.md"}'),l={name:"zh/cli.md"};function t(p,s,h,r,k,d){return i(),n("div",null,[...s[0]||(s[0]=[e("",170)])])}const F=a(l,[["render",t]]);export{o as __pageData,F as default};

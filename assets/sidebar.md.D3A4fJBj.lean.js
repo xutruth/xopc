@@ -1,0 +1,1 @@
+import{_ as a,o as i,c as l,ag as t}from"./chunks/framework.BTipJ3ps.js";const g=JSON.parse('{"title":"","description":"","frontmatter":{},"headers":[],"relativePath":"_sidebar.md","filePath":"_sidebar.md"}'),r={name:"_sidebar.md"};function s(o,e,n,c,f,h){return i(),l("div",null,[...e[0]||(e[0]=[t("",1)])])}const u=a(r,[["render",s]]);export{g as __pageData,u as default};
