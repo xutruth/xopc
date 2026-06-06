@@ -24,6 +24,7 @@ import {
   createWebFetchTool,
   createWebExtractTool,
   createMessageTool,
+  createCrossChannelSendTool,
   createSendMediaTool,
   createCreateShareTool,
   isShareToolAvailable,
@@ -329,6 +330,7 @@ export class AgentToolsFactory {
       // Note: TTS is NOT handled by send_message tool anymore
       // TTS is applied at the ChannelManager dispatch layer
       createMessageTool(bus, () => this.deps.getCurrentContext()),
+      createCrossChannelSendTool(bus, () => this.deps.getCurrentContext()),
       ...(mergeTtsConfigFromAppConfig(cfg?.messages?.tts).enabled
         ? [
             createTextToSpeechTool({

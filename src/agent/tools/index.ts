@@ -39,6 +39,7 @@ export {
 } from './web-extract.js';
 
 export { createMessageTool } from './communication.js';
+export { createCrossChannelSendTool, type CrossChannelSendConfig } from './cross-channel-send.js';
 
 export { createSendMediaTool } from './send-media.js';
 
