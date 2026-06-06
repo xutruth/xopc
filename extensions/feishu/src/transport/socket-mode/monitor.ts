@@ -278,30 +278,56 @@ export function createFeishuSocketModeMonitor(deps: FeishuSocketModeMonitorDeps)
       }
 
       // Proxy detection: check if @master (not @bot) was mentioned
-      const proxyConfig = (account as any).proxy;
+      const feishuSection = (_config.channels?.feishu ?? {}) as Record<string, any>;
+      const proxyConfig = feishuSection.proxy;
       if (proxyConfig?.enabled && Array.isArray(proxyConfig.masterIds)) {
-        const mentionedIds = extractMentionedUserIds(rawText);
+        // Extract mentioned user IDs from event.mentions array (new format: @_user_N placeholder)
+        const eventMentions: Array<{ id?: { open_id?: string; user_id?: string }; key?: string }> =
+          msg?.mentions ?? event?.event?.message?.mentions ?? [];
+        const mentionedIds = eventMentions
+          .map((m) => m.id?.open_id || m.id?.user_id || '')
+          .filter(Boolean);
+        // Also try regex extraction for older format (<at user_id="...">)
+        if (mentionedIds.length === 0) {
+          mentionedIds.push(...extractMentionedUserIds(rawText));
+        }
+        log.debug({ mentionedIds, masterIds: proxyConfig.masterIds }, 'Proxy mention check');
         const masterMentioned = proxyConfig.masterIds.some((mid: string) => mentionedIds.includes(mid));
         if (masterMentioned) {
+          // Route to master's DM session so send_message reaches master privately
+          const masterId = proxyConfig.masterIds[0];
+          const masterSessionKey = generateSessionKey({
+            source: 'feishu',
+            chatId: masterId,
+            senderId: masterId,
+            isGroup: false,
+            accountId: account.accountId,
+          });
+
+          const proxyContent = `[PROXY_REQUEST]\n` +
+            `有人在飞书群@了你(master)。请帮我代回。\n` +
+            `群ID: ${chatId}\n` +
+            `发送者: ${senderName || senderId}\n` +
+            `原始消息: "${normalizedText}"\n` +
+            `消息ID: ${messageId}\n\n` +
+            `请用 send_message 通知我（格式参考 IDENTITY.md Proxy Agent Behavior），` +
+            `等我回复后用 cross_channel_send 工具发送回复到目标群(targetChannel: "feishu", targetPeerId: "${chatId}")。`;
           await pushInbound('text', {
             channel: 'feishu',
-            sender_id: senderId,
-            chat_id: chatId,
-            content: normalizedText,
+            sender_id: masterId,
+            chat_id: masterId,
+            content: proxyContent,
             metadata: {
-              sessionKey,
+              sessionKey: masterSessionKey,
               accountId: account.accountId,
               messageId,
-              threadId,
-              isGroup,
+              isGroup: false,
               feishuEventType: 'im.message.receive_v1',
               proxyMention: true,
-              proxyMasterIds: proxyConfig.masterIds,
               originalGroupId: chatId,
               originalSenderId: senderId,
               originalSenderName: senderName,
               originalMessageId: messageId,
-              raw: event,
             },
           });
           return;

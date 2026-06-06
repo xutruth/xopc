@@ -155,6 +155,16 @@ export const FeishuConfigSchema = z
     .strict()
     .optional(),
 
+  proxy: z
+    .object({
+      enabled: z.boolean().default(false),
+      masterIds: z.array(z.string()),
+      mode: z.enum(['confirm', 'auto', 'hybrid']).default('confirm'),
+      autoReplyThreshold: z.number().min(0).max(1).default(0.8),
+      replyPrefix: z.string().default('[AI]'),
+    })
+    .optional(),
+
   accounts: z.record(z.string(), FeishuAccountConfigSchema).optional(),
 })
   .superRefine((value, ctx) => {
