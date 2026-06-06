@@ -9,7 +9,7 @@ import { sendFeishuPairingPromptIfNeeded } from '../../pairing/feishu-pairing-pr
 import { createFeishuClient } from '../client/client.js';
 import { createFeishuDedupe } from '../reliability/dedupe.js';
 import type { FeishuInboundWork } from '../reliability/inbound-pipeline.js';
-import { stripFeishuMentions } from '../text/mentions.js';
+import { stripFeishuMentions, extractMentionedUserIds } from '../text/mentions.js';
 import { computeBackoffMs } from './retry.js';
 import { getFeishuBindingByMessageId, recordFeishuMessageBinding } from '../../state/message-bindings.js';
 
@@ -273,9 +273,39 @@ export function createFeishuSocketModeMonitor(deps: FeishuSocketModeMonitorDeps)
 
     if (isGroup && account.requireMention) {
       const rawText = text ?? '';
-      // Minimal mention gate: require at-tag markup. Later we tighten to bot-identity mention.
       if (!rawText.includes('<at ') && !rawText.includes('@')) {
         return;
+      }
+
+      // Proxy detection: check if @master (not @bot) was mentioned
+      const proxyConfig = (account as any).proxy;
+      if (proxyConfig?.enabled && Array.isArray(proxyConfig.masterIds)) {
+        const mentionedIds = extractMentionedUserIds(rawText);
+        const masterMentioned = proxyConfig.masterIds.some((mid: string) => mentionedIds.includes(mid));
+        if (masterMentioned) {
+          await pushInbound('text', {
+            channel: 'feishu',
+            sender_id: senderId,
+            chat_id: chatId,
+            content: normalizedText,
+            metadata: {
+              sessionKey,
+              accountId: account.accountId,
+              messageId,
+              threadId,
+              isGroup,
+              feishuEventType: 'im.message.receive_v1',
+              proxyMention: true,
+              proxyMasterIds: proxyConfig.masterIds,
+              originalGroupId: chatId,
+              originalSenderId: senderId,
+              originalSenderName: senderName,
+              originalMessageId: messageId,
+              raw: event,
+            },
+          });
+          return;
+        }
       }
     }
 
